@@ -1,0 +1,1014 @@
+[
+    {
+        "id": "tab_cn360",
+        "type": "tab",
+        "label": "CN360 Elevator Central (6710535029)",
+        "disabled": false,
+        "info": "[AI-01] CN360 Final Exam 1/2569 - Student 6710535029 (R=cn360/6710535029, N=10, Fh=2, Tf=1s, Td=3s, Thb=1s, Toff=3s)"
+    },
+    {
+        "id": "mqtt_broker_cfg",
+        "type": "mqtt-broker",
+        "name": "Local Mosquitto (6710535029)",
+        "broker": "127.0.0.1",
+        "port": "1883",
+        "clientid": "6710535029-nr",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "15",
+        "cleansession": true,
+        "autoUnsubscribe": true
+    },
+    {
+        "id": "ui_base_cfg",
+        "type": "ui-base",
+        "name": "CN360 Elevator Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false
+    },
+    {
+        "id": "ui_theme_cfg",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupRadius": "6px",
+            "widgetGap": "8px"
+        }
+    },
+    {
+        "id": "ui_page_main",
+        "type": "ui-page",
+        "name": "CN360 Elevator 6710535029",
+        "ui": "ui_base_cfg",
+        "path": "/elevator",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "ui_theme_cfg",
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "ui_grp_cars",
+        "type": "ui-group",
+        "name": "1. สถานะลิฟต์ A-D & ปรับน้ำหนัก/Online รายตัว",
+        "page": "ui_page_main",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "ui_grp_ctrl",
+        "type": "ui-group",
+        "name": "2. แผงควบคุมทดสอบ (T1 / เพลิงไหม้ / จำลองชั้นอื่น)",
+        "page": "ui_page_main",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "ui_grp_stats",
+        "type": "ui-group",
+        "name": "3. คำขอล่าสุด ค่าต้นทุนทุกลิฟต์ & สถิติ E5",
+        "page": "ui_page_main",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "cmt_grp1",
+        "type": "comment",
+        "z": "tab_cn360",
+        "name": "[ส่วนที่ 1] เริ่มต้นระบบ, ส่ง Central Heartbeat (Thb=1s) และเฝ้าระวังแผงหน้าลิฟต์ขัดข้อง (Toff=3s)",
+        "info": "ส่ง heartbeat ไปยัง R/central/hb ทุก 1 วินาที และตรวจจับหากไม่ได้รับ R/hall/2/hb เกิน 3 วินาทีจะแจ้ง OFFLINE พร้อมบันทึกลง CSV",
+        "x": 350,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "cmt_grp2",
+        "type": "comment",
+        "z": "tab_cn360",
+        "name": "[ส่วนที่ 2] จำลองการเคลื่อนที่ลิฟต์ A-D (Tf=1s, Td=3s) และโหมดเพลิงไหม้ (บังคับกลับชั้น 1)",
+        "info": "จำลองลิฟต์ A-D เคลื่อนที่ชั้นละ 1 วินาที จอดเปิดประตู 3 วินาที ส่งสถานะออก R/car/<A-D>/state และอัปเดตตารางสด",
+        "x": 340,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "cmt_grp3",
+        "type": "comment",
+        "z": "tab_cn360",
+        "name": "[ส่วนที่ 3] ตรวจสิทธิ์บัตร 2 ขั้นตอน (AUTH/DISPATCH), คำนวณฟังก์ชันต้นทุน ETA และบันทึกสถิติ E5",
+        "info": "ตรวจตารางสิทธิ์บัตร ALL (1-10), STAFF (1-5), EXPIRED, ตัดลิฟต์ Offline และ Load > 80%, คำนวณต้นทุน ETA พร้อมเรียงคิวจอดตามทางผ่าน",
+        "x": 370,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "cmt_grp4",
+        "type": "comment",
+        "z": "tab_cn360",
+        "name": "[ส่วนที่ 4] แผงควบคุมผู้ดูแลอาคาร: ปรับโหลด/Online ลิฟต์ A-D รายตัว, ทดสอบ T1, โหมดเพลิงไหม้ และจำลองชั้นอื่น",
+        "info": "รองรับการปรับน้ำหนักบรรทุกและสลับ Online/Offline ของลิฟต์แต่ละตัว A-D, ตั้งค่าสถานการณ์ T1 และส่งคำขอจำลองจากชั้นใดก็ได้",
+        "x": 380,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "inj_init",
+        "type": "inject",
+        "z": "tab_cn360",
+        "name": "Init System on Start",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "init",
+        "payloadType": "str",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "fn_init"
+            ]
+        ]
+    },
+    {
+        "id": "fn_init",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "[AI-01] Init State (N=10, Fh=2, Tf=1, Td=3)",
+        "func": "const cars = {\n    A: { floor: 1,  dir: 'IDLE', stops: [], load: 0,  online: true, dwell: 0 },\n    B: { floor: 4,  dir: 'IDLE', stops: [], load: 20, online: true, dwell: 0 },\n    C: { floor: 7,  dir: 'IDLE', stops: [], load: 30, online: true, dwell: 0 },\n    D: { floor: 10, dir: 'IDLE', stops: [], load: 10, online: true, dwell: 0 }\n};\nflow.set('cars', cars);\nflow.set('mode', 'NORMAL');\nflow.set('t1Hold', false);\nflow.set('hallOnline', false);\nflow.set('hallEverSeen', false);\nflow.set('lastHallHb', 0);\nflow.set('reqHistory', []);\nflow.set('lastCosts', 'ยังไม่มีคำขอ');\nflow.set('selectedCar', 'C');\nflow.set('simHall', 5);\nflow.set('simCard', 'ALL');\nflow.set('simTo', 9);\n\nreturn [\n    { topic: 'cn360/6710535029/system/mode', payload: 'NORMAL', retain: true },\n    { payload: 'C' },\n    { payload: 30 },\n    { payload: true },\n    { payload: 5 },\n    { payload: 'ALL' },\n    { payload: 9 },\n    { payload: 'ยังไม่มีคำขอ' },\n    { payload: 'รอรับคำขอแรก...' }\n];",
+        "outputs": 9,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 80,
+        "wires": [
+            [
+                "mqtt_out_all"
+            ],
+            [
+                "ui_dd_car_sel"
+            ],
+            [
+                "ui_sl_car_load"
+            ],
+            [
+                "ui_sw_car_online"
+            ],
+            [
+                "ui_dd_sim_hall"
+            ],
+            [
+                "ui_dd_sim_card"
+            ],
+            [
+                "ui_dd_sim_to"
+            ],
+            [
+                "ui_cost_breakdown"
+            ],
+            [
+                "ui_req_history"
+            ]
+        ]
+    },
+    {
+        "id": "inj_hb_sim",
+        "type": "inject",
+        "z": "tab_cn360",
+        "name": "Tick 1s (Thb=1s & Tf=1s)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 140,
+        "wires": [
+            [
+                "fn_central_hb",
+                "fn_sim_cars",
+                "fn_check_hall_offline"
+            ]
+        ]
+    },
+    {
+        "id": "fn_central_hb",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "[AI-01] Send Central HB",
+        "func": "return {\n    topic: 'cn360/6710535029/central/hb',\n    payload: { t: Math.floor(Date.now() / 1000) }\n};",
+        "outputs": 1,
+        "x": 430,
+        "y": 140,
+        "wires": [
+            [
+                "mqtt_out_all"
+            ]
+        ]
+    },
+    {
+        "id": "fn_check_hall_offline",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "[AI-01] Check Hall 2 Timeout (Toff=3s)",
+        "func": "const lastHb = flow.get('lastHallHb') || 0;\nconst prevOnline = Boolean(flow.get('hallOnline'));\nconst everSeen = Boolean(flow.get('hallEverSeen'));\nconst online = lastHb > 0 && (Date.now() - lastHb) <= 3000;\nflow.set('hallOnline', online);\n\nlet csvMsg = null;\nlet evMsg = null;\nlet histMsg = null;\n\nif (everSeen && prevOnline !== online) {\n    const nowIso = new Date().toISOString();\n    const evType = online ? 'HALL_ONLINE' : 'HALL_OFFLINE';\n    const reason = online ? 'RECOVERED' : 'HB_TIMEOUT_3S';\n    csvMsg = { payload: `${nowIso},${evType},2,,0,${online},,${reason},` };\n    evMsg = { topic: 'cn360/6710535029/event', payload: { type: evType, hall: 2, ok: online, reason, t: Date.now() } };\n\n    const hist = flow.get('reqHistory') || [];\n    hist.unshift(`${nowIso.substr(11, 8)} | Hall 2 | SYSTEM -> ${evType} (${reason})`);\n    if (hist.length > 8) hist.pop();\n    flow.set('reqHistory', hist);\n    histMsg = { payload: hist.join('<br>') };\n}\n\nconst mode = flow.get('mode') || 'NORMAL';\nconst t1Hold = Boolean(flow.get('t1Hold'));\nconst badge = online ? '🟢 Hall ชั้น 2: ONLINE' : '🔴 Hall ชั้น 2: OFFLINE (>3s)';\nconst mBadge = mode === 'FIRE'\n    ? '🔥 โหมดระบบ: FIRE (งดให้บริการ)'\n    : (t1Hold ? '⏸️ โหมดระบบ: NORMAL (ค้างตำแหน่ง T1 รอคำขอแรก)' : '✅ โหมดระบบ: NORMAL');\n\nreturn [\n    { payload: `${badge}  |  ${mBadge}` },\n    csvMsg,\n    evMsg,\n    histMsg\n];",
+        "outputs": 4,
+        "x": 450,
+        "y": 240,
+        "wires": [
+            [
+                "ui_hall_status"
+            ],
+            [
+                "file_csv_e5"
+            ],
+            [
+                "mqtt_out_all"
+            ],
+            [
+                "ui_req_history"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_hall_hb",
+        "type": "mqtt in",
+        "z": "tab_cn360",
+        "name": "Hall 2 HB",
+        "topic": "cn360/6710535029/hall/+/hb",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "mqtt_broker_cfg",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 300,
+        "wires": [
+            [
+                "fn_rx_hall_hb"
+            ]
+        ]
+    },
+    {
+        "id": "fn_rx_hall_hb",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Update Hall HB Time",
+        "func": "flow.set('lastHallHb', Date.now());\nflow.set('hallEverSeen', true);\nreturn null;",
+        "outputs": 1,
+        "x": 380,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fn_sim_cars",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "[AI-01] Simulate Cars A-D (Tf=1s, Td=3s)",
+        "func": "const cars = flow.get('cars');\nif (!cars) return null;\nconst mode = flow.get('mode') || 'NORMAL';\nconst t1Hold = Boolean(flow.get('t1Hold'));\nconst outMqtt = [];\n\nfor (const id of ['A', 'B', 'C', 'D']) {\n    const c = cars[id];\n    if (!c.online) {\n        outMqtt.push({\n            topic: `cn360/6710535029/car/${id}/state`,\n            payload: { floor: c.floor, dir: c.dir, stops: c.stops, load: c.load, online: c.online }\n        });\n        continue;\n    }\n\n    // Fire mode overrides T1 hold and forces all online cars back to floor 1\n    if (mode === 'FIRE') {\n        flow.set('t1Hold', false);\n        if (c.floor > 1) {\n            c.dwell = 0;\n            c.floor -= 1;\n            if (c.floor <= 1) {\n                c.floor = 1;\n                c.stops = [];\n                c.dir = 'IDLE';\n            } else {\n                c.stops = [1];\n                c.dir = 'DOWN';\n            }\n        } else {\n            c.floor = 1;\n            c.stops = [];\n            c.dir = 'IDLE';\n            c.dwell = 0;\n        }\n    } else if (!t1Hold) {\n        // Normal operation: dwell Td=3s at stop, else move Tf=1s per floor\n        if (c.dwell > 0) {\n            c.dwell -= 1;\n            if (c.dwell === 0) {\n                if (c.stops.length === 0) {\n                    c.dir = 'IDLE';\n                } else {\n                    c.dir = c.stops[0] > c.floor ? 'UP' : (c.stops[0] < c.floor ? 'DOWN' : 'IDLE');\n                }\n            }\n        } else if (c.stops.length > 0) {\n            const target = c.stops[0];\n            if (c.floor < target) {\n                c.dir = 'UP';\n                c.floor += 1;\n            } else if (c.floor > target) {\n                c.dir = 'DOWN';\n                c.floor -= 1;\n            }\n            if (c.floor === target) {\n                c.stops.shift();\n                c.dwell = 3; // Td = 3 seconds\n                if (c.stops.length === 0) {\n                    c.dir = 'IDLE';\n                } else {\n                    c.dir = c.stops[0] > c.floor ? 'UP' : (c.stops[0] < c.floor ? 'DOWN' : 'IDLE');\n                }\n            }\n        } else {\n            c.dir = 'IDLE';\n        }\n    }\n\n    outMqtt.push({\n        topic: `cn360/6710535029/car/${id}/state`,\n        payload: { floor: c.floor, dir: c.dir, stops: c.stops, load: c.load, online: c.online }\n    });\n}\n\nflow.set('cars', cars);\n\n// Build HTML table for Dashboard\nlet html = '';\nif (flow.get('t1Hold')) {\n    html += '<div style=\"background:#e3f2fd;color:#0d47a1;padding:6px 10px;margin-bottom:6px;border-radius:4px;font-size:13px;\">⏸️ <b>โหมดเตรียมสาธิต T1:</b> ล็อกตำแหน่งลิฟต์เริ่มต้นไว้รอคำขอ DISPATCH แรก</div>';\n}\nhtml += '<table style=\"width:100%;border-collapse:collapse;font-size:14px;\">';\nhtml += '<tr style=\"background:#0094ce;color:#fff;\"><th style=\"padding:6px;\">ลิฟต์</th><th>ชั้น</th><th>ทิศทาง</th><th>ชั้นที่ต้องจอด</th><th>น้ำหนัก</th><th>สถานะ</th></tr>';\nfor (const id of ['A', 'B', 'C', 'D']) {\n    const c = cars[id];\n    const bg = !c.online ? '#ffebee' : (c.load > 80 ? '#fff3e0' : '#f9f9f9');\n    const st = !c.online ? 'OFFLINE' : (c.dwell > 0 ? `DOOR (${c.dwell}s)` : 'ONLINE');\n    html += `<tr style=\"background:${bg};text-align:center;border-bottom:1px solid #ddd;\">`;\n    html += `<td style=\"padding:6px;font-weight:bold;\">${id}</td><td>${c.floor}</td><td>${c.dir}</td><td>[${c.stops.join(', ')}]</td><td>${c.load}%</td><td>${st}</td></tr>`;\n}\nhtml += '</table>';\n\nreturn [outMqtt, { payload: html }];",
+        "outputs": 2,
+        "x": 450,
+        "y": 360,
+        "wires": [
+            [
+                "mqtt_out_all"
+            ],
+            [
+                "ui_cars_table"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_mode",
+        "type": "mqtt in",
+        "z": "tab_cn360",
+        "name": "System Mode (R/system/mode)",
+        "topic": "cn360/6710535029/system/mode",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_cfg",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 170,
+        "y": 460,
+        "wires": [
+            [
+                "fn_rx_mode"
+            ]
+        ]
+    },
+    {
+        "id": "fn_rx_mode",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Sync & Log Mode State",
+        "func": "const m = String(msg.payload).trim().toUpperCase();\nif (m !== 'FIRE' && m !== 'NORMAL') return null;\n\nconst prevMode = flow.get('mode') || 'NORMAL';\nflow.set('mode', m);\nif (m === 'FIRE') {\n    flow.set('t1Hold', false);\n}\n\nlet csvMsg = null;\nlet histMsg = null;\nif (prevMode !== m) {\n    const nowIso = new Date().toISOString();\n    const evType = m === 'FIRE' ? 'MODE_FIRE' : 'MODE_NORMAL';\n    csvMsg = { payload: `${nowIso},${evType},0,,0,true,,${m},` };\n\n    const hist = flow.get('reqHistory') || [];\n    hist.unshift(`${nowIso.substr(11, 8)} | SYSTEM | MODE -> ${m}`);\n    if (hist.length > 8) hist.pop();\n    flow.set('reqHistory', hist);\n    histMsg = { payload: hist.join('<br>') };\n}\n\nreturn [\n    { payload: m === 'FIRE' },\n    csvMsg,\n    histMsg\n];",
+        "outputs": 3,
+        "x": 440,
+        "y": 460,
+        "wires": [
+            [
+                "ui_sw_fire"
+            ],
+            [
+                "file_csv_e5"
+            ],
+            [
+                "ui_req_history"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_req",
+        "type": "mqtt in",
+        "z": "tab_cn360",
+        "name": "Hall Requests (R/hall/+/req)",
+        "topic": "cn360/6710535029/hall/+/req",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "mqtt_broker_cfg",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 170,
+        "y": 530,
+        "wires": [
+            [
+                "fn_dispatcher",
+                "dbg_req"
+            ]
+        ]
+    },
+    {
+        "id": "fn_dispatcher",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "[AI-01] 2-Step Auth + ETA Cost Function Dispatcher",
+        "func": "// Card permissions for N=10: ALL (1-10), STAFF (1-5), EXPIRED (none)\nconst CARD_TABLE = {\n    ALL:     { active: true,  maxFloor: 10 },\n    STAFF:   { active: true,  maxFloor: 5  },\n    EXPIRED: { active: false, maxFloor: 0  }\n};\nconst N_FLOORS = 10;\nconst Tf = 1;\nconst Td = 3;\n\nlet req = msg.payload;\nif (typeof req === 'string') {\n    try { req = JSON.parse(req); } catch (e) { return null; }\n}\nif (!req || typeof req !== 'object') return null;\n\nconst reqType = String(req.type || 'DISPATCH').toUpperCase();\nconst hall = Number(req.hall || 2);\nconst card = String(req.card || '').toUpperCase();\nconst toFloor = Number(req.to || 0);\nconst seq = Number(req.seq || 0);\nconst respTopic = `cn360/6710535029/hall/${hall}/resp`;\nconst mode = flow.get('mode') || 'NORMAL';\nconst nowIso = new Date().toISOString();\n\nfunction buildLogs(ok, car, reason, etaCost, costSummary) {\n    const hist = flow.get('reqHistory') || [];\n    const row = `${nowIso.substr(11, 8)} | Hall ${hall} | ${card} -> ${reqType === 'AUTH' ? 'AUTH' : 'F' + toFloor} | ${ok ? 'OK (' + (car || 'AUTH') + ')' : 'DENIED (' + reason + ')'}`;\n    hist.unshift(row);\n    if (hist.length > 8) hist.pop();\n    flow.set('reqHistory', hist);\n\n    const csvLine = `${nowIso},${reqType},${hall},${card},${toFloor},${ok},${car || ''},${reason || ''},${etaCost !== null ? etaCost.toFixed(2) : ''}`;\n    const evMsg = {\n        topic: 'cn360/6710535029/event',\n        payload: {\n            type: reqType === 'DISPATCH' && ok ? 'ASSIGN' : reqType,\n            hall,\n            card,\n            to: toFloor,\n            ok,\n            car,\n            reason,\n            cost: etaCost !== null ? Number(etaCost.toFixed(2)) : null,\n            t: Date.now()\n        }\n    };\n    const chartMsg = (reqType === 'DISPATCH' && ok && etaCost !== null)\n        ? { topic: 'เวลารอโดยประมาณ (วินาที)', payload: Number(etaCost.toFixed(2)) }\n        : null;\n    return {\n        histMsg: { payload: hist.join('<br>') },\n        costMsg: { payload: costSummary || flow.get('lastCosts') || '' },\n        csvMsg: { payload: csvLine },\n        evMsg,\n        chartMsg\n    };\n}\n\nfunction scheduleStops(chosen, hallFloor, destFloor, reqDir) {\n    // Case 1: Idle or empty queue\n    if (chosen.dir === 'IDLE' || chosen.stops.length === 0) {\n        if (chosen.floor === hallFloor) {\n            if (chosen.dwell === 0) chosen.dwell = Td;\n            chosen.stops = [destFloor];\n            chosen.dir = destFloor > chosen.floor ? 'UP' : 'DOWN';\n        } else {\n            chosen.stops = [hallFloor, destFloor];\n            chosen.dir = hallFloor > chosen.floor ? 'UP' : 'DOWN';\n        }\n        return;\n    }\n\n    // Case 2: En-route UP pickup (car moving UP, passenger going UP, hall ahead or currently dwelling at hall)\n    const atHallDwelling = (chosen.floor === hallFloor && chosen.dwell > 0);\n    if (chosen.dir === 'UP' && reqDir === 'UP' && (hallFloor >= chosen.floor + 1 || atHallDwelling)) {\n        let splitIdx = 0;\n        let prev = chosen.floor;\n        while (splitIdx < chosen.stops.length && chosen.stops[splitIdx] >= prev) {\n            prev = chosen.stops[splitIdx];\n            splitIdx++;\n        }\n        const upSweep = chosen.stops.slice(0, splitIdx);\n        const tail = chosen.stops.slice(splitIdx);\n        if (chosen.floor === hallFloor) {\n            chosen.dwell = Math.max(chosen.dwell, Td);\n        } else if (!upSweep.includes(hallFloor)) {\n            upSweep.push(hallFloor);\n        }\n        if (!upSweep.includes(destFloor)) {\n            upSweep.push(destFloor);\n        }\n        upSweep.sort((a, b) => a - b);\n        chosen.stops = [...upSweep, ...tail];\n        return;\n    }\n\n    // Case 3: En-route DOWN pickup (car moving DOWN, passenger going DOWN, hall ahead or currently dwelling at hall)\n    if (chosen.dir === 'DOWN' && reqDir === 'DOWN' && (hallFloor <= chosen.floor - 1 || atHallDwelling)) {\n        let splitIdx = 0;\n        let prev = chosen.floor;\n        while (splitIdx < chosen.stops.length && chosen.stops[splitIdx] <= prev) {\n            prev = chosen.stops[splitIdx];\n            splitIdx++;\n        }\n        const downSweep = chosen.stops.slice(0, splitIdx);\n        const tail = chosen.stops.slice(splitIdx);\n        if (chosen.floor === hallFloor) {\n            chosen.dwell = Math.max(chosen.dwell, Td);\n        } else if (!downSweep.includes(hallFloor)) {\n            downSweep.push(hallFloor);\n        }\n        if (!downSweep.includes(destFloor)) {\n            downSweep.push(destFloor);\n        }\n        downSweep.sort((a, b) => b - a);\n        chosen.stops = [...downSweep, ...tail];\n        return;\n    }\n\n    // Case 4: Opposite direction / already passed -> serve after existing stops complete\n    const endFloor = chosen.stops[chosen.stops.length - 1];\n    if (endFloor !== hallFloor) {\n        chosen.stops.push(hallFloor);\n    }\n    if (chosen.stops[chosen.stops.length - 1] !== destFloor) {\n        chosen.stops.push(destFloor);\n    }\n}\n\n// 0. Check Fire Mode\nif (mode === 'FIRE') {\n    const resp = { topic: respTopic, payload: { seq, type: reqType, ok: false, reason: 'FIRE_MODE' } };\n    const logs = buildLogs(false, '', 'FIRE_MODE', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\n\n// 1. Check Card Table\nconst perm = CARD_TABLE[card];\nif (!perm) {\n    const resp = { topic: respTopic, payload: { seq, type: reqType, ok: false, reason: 'UNKNOWN_CARD' } };\n    const logs = buildLogs(false, '', 'UNKNOWN_CARD', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\nif (!perm.active) {\n    const resp = { topic: respTopic, payload: { seq, type: reqType, ok: false, reason: 'CARD_EXPIRED' } };\n    const logs = buildLogs(false, '', 'CARD_EXPIRED', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\n\n// Step 1: AUTH only (keep t1Hold locked until DISPATCH arrives)\nif (reqType === 'AUTH') {\n    const resp = { topic: respTopic, payload: { seq, type: 'AUTH', ok: true, card, maxFloor: perm.maxFloor } };\n    const logs = buildLogs(true, 'AUTH_OK', '', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\n\n// Step 2: DISPATCH - validate floor range, same floor, and card floor permission\nif (hall < 1 || hall > N_FLOORS || toFloor < 1 || toFloor > N_FLOORS) {\n    const resp = { topic: respTopic, payload: { seq, type: 'DISPATCH', ok: false, reason: 'INVALID_FLOOR' } };\n    const logs = buildLogs(false, '', 'INVALID_FLOOR', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\nif (toFloor === hall) {\n    const resp = { topic: respTopic, payload: { seq, type: 'DISPATCH', ok: false, reason: 'SAME_FLOOR' } };\n    const logs = buildLogs(false, '', 'SAME_FLOOR', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\nif (toFloor > perm.maxFloor) {\n    const resp = { topic: respTopic, payload: { seq, type: 'DISPATCH', ok: false, reason: 'FLOOR_DENIED' } };\n    const logs = buildLogs(false, '', 'FLOOR_DENIED', null, null);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\n\n// Compute ETA Cost Function for Cars A-D\nconst reqDir = toFloor > hall ? 'UP' : 'DOWN';\nconst cars = flow.get('cars');\nlet bestCar = null;\nlet bestCost = Infinity;\nconst costLines = [];\n\nfor (const id of ['A', 'B', 'C', 'D']) {\n    const c = cars[id];\n    if (!c.online) {\n        costLines.push(`<b>Car ${id}</b>: ตัดออก (OFFLINE)`);\n        continue;\n    }\n    if (c.load > 80) {\n        costLines.push(`<b>Car ${id}</b>: ตัดออก (OVERLOAD ${c.load}% > 80%)`);\n        continue;\n    }\n\n    let dist = Math.abs(c.floor - hall);\n    let dirPenalty = 0;\n    const isIdle = (c.dir === 'IDLE' || (c.stops.length === 0 && c.dwell === 0));\n    const sameDirDwellAtHall = (c.floor === hall && c.dwell > 0 && (c.stops.length === 0 || c.dir === reqDir));\n\n    if (isIdle || sameDirDwellAtHall) {\n        dist = Math.abs(c.floor - hall);\n        dirPenalty = 0;\n    } else if (c.dir === 'UP') {\n        if (reqDir === 'UP' && hall >= c.floor + 1) {\n            dist = hall - c.floor;\n            dirPenalty = 0;\n        } else {\n            const maxStop = c.stops.length ? Math.max(c.floor, ...c.stops) : c.floor;\n            dist = (maxStop - c.floor) + Math.abs(maxStop - hall);\n            dirPenalty = 10;\n        }\n    } else if (c.dir === 'DOWN') {\n        if (reqDir === 'DOWN' && hall <= c.floor - 1) {\n            dist = c.floor - hall;\n            dirPenalty = 0;\n        } else {\n            const minStop = c.stops.length ? Math.min(c.floor, ...c.stops) : c.floor;\n            dist = (c.floor - minStop) + Math.abs(hall - minStop);\n            dirPenalty = 10;\n        }\n    }\n\n    const cost = (dist * Tf) + (c.stops.length * Td) + ((c.load / 100) * 2) + dirPenalty;\n    costLines.push(`<b>Car ${id}</b> (ชั้น ${c.floor}, ${c.dir}): Cost = <b>${cost.toFixed(2)}</b> (dist=${dist}, stops=${c.stops.length}, load=${c.load}%, pen=${dirPenalty})`);\n    if (cost < bestCost) {\n        bestCost = cost;\n        bestCar = id;\n    }\n}\n\n// Release T1 hold after evaluating the DISPATCH request so cars begin moving\nflow.set('t1Hold', false);\n\nif (!bestCar) {\n    const costHtml = `<div>คำขอ: ชั้น ${hall} → ชั้น ${toFloor} (${reqDir}, บัตร ${card})</div>` + costLines.join('<br>');\n    flow.set('lastCosts', costHtml);\n    const resp = { topic: respTopic, payload: { seq, type: 'DISPATCH', ok: false, reason: 'NO_CAR_AVAILABLE' } };\n    const logs = buildLogs(false, '', 'NO_CAR_AVAILABLE', null, costHtml);\n    return [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, null];\n}\n\n// Assign stops along proper direction\nconst chosen = cars[bestCar];\nscheduleStops(chosen, hall, toFloor, reqDir);\nflow.set('cars', cars);\n\nconst costHtml = `<div>คำขอ: ชั้น ${hall} → ชั้น ${toFloor} (${reqDir}, บัตร ${card})</div><b>✅ เลือก: ลิฟต์ ${bestCar} (Cost = ${bestCost.toFixed(2)})</b><br>` + costLines.join('<br>');\nflow.set('lastCosts', costHtml);\n\nconst resp = { topic: respTopic, payload: { seq, type: 'DISPATCH', ok: true, car: bestCar, cost: Number(bestCost.toFixed(2)) } };\nconst logs = buildLogs(true, bestCar, '', bestCost, costHtml);\nreturn [resp, logs.evMsg, logs.histMsg, logs.costMsg, logs.csvMsg, logs.chartMsg];",
+        "outputs": 6,
+        "x": 510,
+        "y": 530,
+        "wires": [
+            [
+                "mqtt_out_all",
+                "dbg_resp"
+            ],
+            [
+                "mqtt_out_all"
+            ],
+            [
+                "ui_req_history"
+            ],
+            [
+                "ui_cost_breakdown"
+            ],
+            [
+                "file_csv_e5"
+            ],
+            [
+                "ui_chart_e5"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_all",
+        "type": "mqtt out",
+        "z": "tab_cn360",
+        "name": "MQTT Out",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "broker": "mqtt_broker_cfg",
+        "x": 910,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "dbg_req",
+        "type": "debug",
+        "z": "tab_cn360",
+        "name": "Debug REQ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 410,
+        "y": 590,
+        "wires": []
+    },
+    {
+        "id": "dbg_resp",
+        "type": "debug",
+        "z": "tab_cn360",
+        "name": "Debug RESP",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 910,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "file_csv_e5",
+        "type": "file",
+        "z": "tab_cn360",
+        "name": "[E5] Append CSV Log",
+        "filename": "cn360_events_6710535029.csv",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 940,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_cars_table",
+        "type": "ui-template",
+        "z": "tab_cn360",
+        "group": "ui_grp_cars",
+        "name": "Cars A-D Table",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "format": "<div v-html=\"msg.payload\"></div>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "x": 920,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_dd_car_sel",
+        "type": "ui-dropdown",
+        "z": "tab_cn360",
+        "group": "ui_grp_cars",
+        "name": "Select Car A-D",
+        "label": "เลือกลิฟต์",
+        "tooltip": "",
+        "order": 2,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "ลิฟต์ A",
+                "value": "A",
+                "type": "str"
+            },
+            {
+                "label": "ลิฟต์ B",
+                "value": "B",
+                "type": "str"
+            },
+            {
+                "label": "ลิฟต์ C",
+                "value": "C",
+                "type": "str"
+            },
+            {
+                "label": "ลิฟต์ D",
+                "value": "D",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "typeIsComboBox": false,
+        "msgTrigger": "onChange",
+        "x": 150,
+        "y": 690,
+        "wires": [
+            [
+                "fn_sel_car"
+            ]
+        ]
+    },
+    {
+        "id": "fn_sel_car",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Sync Selected Car Load & Online",
+        "func": "const id = String(msg.payload || 'A').toUpperCase();\nconst cars = flow.get('cars');\nif (!cars || !cars[id]) return null;\nflow.set('selectedCar', id);\nreturn [\n    { payload: cars[id].load },\n    { payload: cars[id].online }\n];",
+        "outputs": 2,
+        "x": 420,
+        "y": 690,
+        "wires": [
+            [
+                "ui_sl_car_load"
+            ],
+            [
+                "ui_sw_car_online"
+            ]
+        ]
+    },
+    {
+        "id": "ui_sl_car_load",
+        "type": "ui-slider",
+        "z": "tab_cn360",
+        "group": "ui_grp_cars",
+        "name": "Selected Car Load (%)",
+        "label": "น้ำหนัก (%)",
+        "tooltip": "",
+        "order": 3,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "thumbLabel": "true",
+        "showTicks": "false",
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "className": "",
+        "x": 690,
+        "y": 675,
+        "wires": [
+            [
+                "fn_set_car_load"
+            ]
+        ]
+    },
+    {
+        "id": "fn_set_car_load",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Set Selected Car Load",
+        "func": "const cars = flow.get('cars');\nconst id = flow.get('selectedCar') || 'C';\nif (cars && cars[id]) {\n    cars[id].load = Number(msg.payload);\n    flow.set('cars', cars);\n}\nreturn null;",
+        "outputs": 1,
+        "x": 940,
+        "y": 675,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_sw_car_online",
+        "type": "ui-switch",
+        "z": "tab_cn360",
+        "group": "ui_grp_cars",
+        "name": "Selected Car Online",
+        "label": "Online",
+        "order": 4,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "className": "",
+        "x": 690,
+        "y": 715,
+        "wires": [
+            [
+                "fn_set_car_online"
+            ]
+        ]
+    },
+    {
+        "id": "fn_set_car_online",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Set Selected Car Online",
+        "func": "const cars = flow.get('cars');\nconst id = flow.get('selectedCar') || 'D';\nif (cars && cars[id]) {\n    cars[id].online = Boolean(msg.payload);\n    flow.set('cars', cars);\n}\nreturn null;",
+        "outputs": 1,
+        "x": 950,
+        "y": 715,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_hall_status",
+        "type": "ui-text",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "name": "Hall & Mode Status",
+        "label": "สถานะระบบ",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 930,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "ui_btn_t1",
+        "type": "ui-button",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "name": "Setup T1",
+        "label": "ตั้งค่า T1 (A=1/0%, B=10↓1, C=2/90%, D=OFF — ค้างรอคำขอแรก)",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "x": 140,
+        "y": 770,
+        "wires": [
+            [
+                "fn_setup_t1"
+            ]
+        ]
+    },
+    {
+        "id": "fn_setup_t1",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "[AI-01] Setup Scenario T1 (Hold Until First DISPATCH)",
+        "func": "const cars = {\n    A: { floor: 1,  dir: 'IDLE', stops: [],  load: 0,  online: true,  dwell: 0 },\n    B: { floor: 10, dir: 'DOWN', stops: [1], load: 0,  online: true,  dwell: 0 },\n    C: { floor: 2,  dir: 'IDLE', stops: [],  load: 90, online: true,  dwell: 0 },\n    D: { floor: 5,  dir: 'IDLE', stops: [],  load: 0,  online: false, dwell: 0 }\n};\nflow.set('cars', cars);\nflow.set('mode', 'NORMAL');\nflow.set('t1Hold', true);\n\nconst sel = flow.get('selectedCar') || 'C';\nconst selCar = cars[sel] || cars.C;\n\nreturn [\n    { topic: 'cn360/6710535029/system/mode', payload: 'NORMAL', retain: true },\n    { payload: sel },\n    { payload: selCar.load },\n    { payload: selCar.online }\n];",
+        "outputs": 4,
+        "x": 450,
+        "y": 770,
+        "wires": [
+            [
+                "mqtt_out_all"
+            ],
+            [
+                "ui_dd_car_sel"
+            ],
+            [
+                "ui_sl_car_load"
+            ],
+            [
+                "ui_sw_car_online"
+            ]
+        ]
+    },
+    {
+        "id": "ui_sw_fire",
+        "type": "ui-switch",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "name": "Fire Mode Switch",
+        "label": "โหมดเพลิงไหม้ (เปิด = FIRE / ปิด = รีเซ็ต NORMAL)",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "x": 160,
+        "y": 830,
+        "wires": [
+            [
+                "fn_set_fire"
+            ]
+        ]
+    },
+    {
+        "id": "fn_set_fire",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Publish System Mode",
+        "func": "const m = msg.payload ? 'FIRE' : 'NORMAL';\nif (m === 'FIRE') {\n    flow.set('t1Hold', false);\n}\nconst ev = {\n    topic: 'cn360/6710535029/event',\n    payload: { type: m === 'FIRE' ? 'FIRE_DASHBOARD' : 'RESET_NORMAL', src: 'DASHBOARD', t: Date.now() }\n};\nreturn [\n    { topic: 'cn360/6710535029/system/mode', payload: m, retain: true },\n    ev\n];",
+        "outputs": 2,
+        "x": 420,
+        "y": 830,
+        "wires": [
+            [
+                "mqtt_out_all"
+            ],
+            [
+                "mqtt_out_all"
+            ]
+        ]
+    },
+    {
+        "id": "ui_dd_sim_hall",
+        "type": "ui-dropdown",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "name": "Sim Hall Floor",
+        "label": "จำลองจากชั้น",
+        "tooltip": "",
+        "order": 4,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            { "label": "ชั้น 1", "value": 1, "type": "num" },
+            { "label": "ชั้น 2", "value": 2, "type": "num" },
+            { "label": "ชั้น 3", "value": 3, "type": "num" },
+            { "label": "ชั้น 4", "value": 4, "type": "num" },
+            { "label": "ชั้น 5", "value": 5, "type": "num" },
+            { "label": "ชั้น 6", "value": 6, "type": "num" },
+            { "label": "ชั้น 7", "value": 7, "type": "num" },
+            { "label": "ชั้น 8", "value": 8, "type": "num" },
+            { "label": "ชั้น 9", "value": 9, "type": "num" },
+            { "label": "ชั้น 10", "value": 10, "type": "num" }
+        ],
+        "payload": "",
+        "topic": "simHall",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": false,
+        "msgTrigger": "onChange",
+        "x": 150,
+        "y": 890,
+        "wires": [
+            [
+                "fn_store_sim_params"
+            ]
+        ]
+    },
+    {
+        "id": "ui_dd_sim_card",
+        "type": "ui-dropdown",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "name": "Sim Card",
+        "label": "บัตรจำลอง",
+        "tooltip": "",
+        "order": 5,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            { "label": "ALL", "value": "ALL", "type": "str" },
+            { "label": "STAFF", "value": "STAFF", "type": "str" },
+            { "label": "EXPIRED", "value": "EXPIRED", "type": "str" }
+        ],
+        "payload": "",
+        "topic": "simCard",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": false,
+        "msgTrigger": "onChange",
+        "x": 140,
+        "y": 935,
+        "wires": [
+            [
+                "fn_store_sim_params"
+            ]
+        ]
+    },
+    {
+        "id": "ui_dd_sim_to",
+        "type": "ui-dropdown",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "name": "Sim Target Floor",
+        "label": "ไปชั้นปลายทาง",
+        "tooltip": "",
+        "order": 6,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            { "label": "ชั้น 1", "value": 1, "type": "num" },
+            { "label": "ชั้น 2", "value": 2, "type": "num" },
+            { "label": "ชั้น 3", "value": 3, "type": "num" },
+            { "label": "ชั้น 4", "value": 4, "type": "num" },
+            { "label": "ชั้น 5", "value": 5, "type": "num" },
+            { "label": "ชั้น 6", "value": 6, "type": "num" },
+            { "label": "ชั้น 7", "value": 7, "type": "num" },
+            { "label": "ชั้น 8", "value": 8, "type": "num" },
+            { "label": "ชั้น 9", "value": 9, "type": "num" },
+            { "label": "ชั้น 10", "value": 10, "type": "num" }
+        ],
+        "payload": "",
+        "topic": "simTo",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": false,
+        "msgTrigger": "onChange",
+        "x": 160,
+        "y": 980,
+        "wires": [
+            [
+                "fn_store_sim_params"
+            ]
+        ]
+    },
+    {
+        "id": "fn_store_sim_params",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Save Sim Hall Params",
+        "func": "if (msg.topic === 'simHall') flow.set('simHall', Number(msg.payload));\nif (msg.topic === 'simCard') flow.set('simCard', String(msg.payload));\nif (msg.topic === 'simTo') flow.set('simTo', Number(msg.payload));\nreturn null;",
+        "outputs": 1,
+        "x": 420,
+        "y": 935,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_btn_sim_req",
+        "type": "ui-button",
+        "z": "tab_cn360",
+        "group": "ui_grp_ctrl",
+        "name": "Send Sim Hall Req",
+        "label": "ส่งคำขอจากแผงหน้าลิฟต์จำลอง (MQTT)",
+        "order": 7,
+        "width": "6",
+        "height": "1",
+        "x": 170,
+        "y": 1030,
+        "wires": [
+            [
+                "fn_sim_req"
+            ]
+        ]
+    },
+    {
+        "id": "fn_sim_req",
+        "type": "function",
+        "z": "tab_cn360",
+        "name": "Publish Simulated Hall Request",
+        "func": "const h = Number(flow.get('simHall') || 5);\nconst card = String(flow.get('simCard') || 'ALL');\nconst to = Number(flow.get('simTo') || 9);\nreturn {\n    topic: `cn360/6710535029/hall/${h}/req`,\n    payload: {\n        type: 'DISPATCH',\n        hall: h,\n        card,\n        to,\n        seq: Math.floor(Date.now() % 100000)\n    }\n};",
+        "outputs": 1,
+        "x": 450,
+        "y": 1030,
+        "wires": [
+            [
+                "mqtt_out_all"
+            ]
+        ]
+    },
+    {
+        "id": "ui_cost_breakdown",
+        "type": "ui-template",
+        "z": "tab_cn360",
+        "group": "ui_grp_stats",
+        "name": "Cost Breakdown",
+        "order": 1,
+        "width": "6",
+        "height": "3",
+        "format": "<div><h4>ค่าต้นทุนลิฟต์ A-D ล่าสุด</h4><div v-html=\"msg.payload\" style=\"font-size:13px;line-height:1.6;\"></div></div>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "x": 920,
+        "y": 500,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_req_history",
+        "type": "ui-template",
+        "z": "tab_cn360",
+        "group": "ui_grp_stats",
+        "name": "Request History",
+        "order": 2,
+        "width": "6",
+        "height": "3",
+        "format": "<div><h4>ประวัติคำขอและเหตุการณ์ล่าสุด</h4><div v-html=\"msg.payload\" style=\"font-family:monospace;font-size:12px;line-height:1.5;\"></div></div>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "x": 920,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_chart_e5",
+        "type": "ui-chart",
+        "z": "tab_cn360",
+        "group": "ui_grp_stats",
+        "name": "[E5] Estimated Wait Time Chart",
+        "label": "[E5] กราฟเวลารอโดยประมาณ (Cost/ETA วินาที)",
+        "order": 3,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "เวลา",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "วินาที",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "30",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "50",
+        "colors": [
+            "#0095FF",
+            "#FF0000",
+            "#FF7F0E",
+            "#2CA02C",
+            "#A347E1",
+            "#D62728",
+            "#FF9896",
+            "#9467BD",
+            "#C5B0D5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "12",
+        "height": "4",
+        "className": "",
+        "x": 950,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    }
+]
